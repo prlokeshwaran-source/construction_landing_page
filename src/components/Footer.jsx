@@ -1,5 +1,6 @@
 
 import { Brand } from './Header.jsx';
+import { useSiteContent } from '../data/siteContent.js';
 
 const groups = [
   {
@@ -142,6 +143,7 @@ function ChatButton({ isChatOpen, onToggleChat }) {
 }
 
 export default function Footer({ isChatOpen, onToggleChat }) {
+  const { contact } = useSiteContent();
   return (
     <>
       <footer className="apex-footer relative isolate overflow-hidden bg-[#101b27] text-white">
@@ -246,10 +248,10 @@ export default function Footer({ isChatOpen, onToggleChat }) {
                     PHONE
                   </span>
                   <a
-                    href="tel:+914448129000"
+                  href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
                     className="text-sm text-gray-400 transition-colors hover:text-white"
                   >
-                    +91 44 4812 9000
+                  {contact.phone}
                   </a>
                 </li>
 
@@ -258,10 +260,10 @@ export default function Footer({ isChatOpen, onToggleChat }) {
                     EMAIL
                   </span>
                   <a
-                    href="mailto:hello@apexstruct.in"
+                  href={`mailto:${contact.email}`}
                     className="break-all text-sm text-gray-400 transition-colors hover:text-white"
                   >
-                    hello@apexstruct.in
+                  {contact.email}
                   </a>
                 </li>
 
@@ -270,7 +272,7 @@ export default function Footer({ isChatOpen, onToggleChat }) {
                     LOCATION
                   </span>
                   <span className="text-sm text-gray-400">
-                    Chennai, India
+                  {contact.location}
                   </span>
                 </li>
               </ul>

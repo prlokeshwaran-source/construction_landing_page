@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import Reveal from './Reveal.jsx';
 import { ArrowRight, Building2, Construction, Hammer, HardHat } from './ConstructionIcons.jsx';
+import { useSiteContent } from '../data/siteContent.js';
 
 const container = 'mx-auto max-w-7xl px-lg lg:px-2xl';
 const heading = 'font-headline text-headline-lg-mobile text-on-surface md:text-headline-lg lg:text-[42px]';
@@ -129,15 +130,16 @@ export function Stats() {
 }
 
 export function About() {
+  const { about } = useSiteContent();
   return <section id="about" className="bg-surface py-section-y-mobile lg:py-section-y">
     <div className={`${container} grid items-center gap-2xl lg:grid-cols-2`}>
-      <Reveal><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85" alt="Construction crew working on a large building project" className="h-[360px] w-full rounded-md border border-outline object-cover lg:h-[460px]" /></Reveal>
+      <Reveal><img src={about.image} alt="Construction crew working on a large building project" className="h-[360px] w-full rounded-md border border-outline object-cover lg:h-[460px]" /></Reveal>
       <Reveal delay={100}><div className="flex flex-col gap-lg">
         <Eyebrow>About our company</Eyebrow>
-        <h2 className={heading}>Building With Purpose, Precision, and Pride.</h2>
-        <p className="font-body text-[15px] leading-[1.6] text-on-surface-muted md:text-[16px] lg:text-[17px]">We combine engineering expertise, modern construction methods, and experienced professionals to deliver projects that create lasting value.</p>
+        <h2 className={heading}>{about.heading}</h2>
+        <p className="font-body text-[15px] leading-[1.6] text-on-surface-muted md:text-[16px] lg:text-[17px]">{about.description}</p>
         <ul className="flex flex-col gap-md">
-          {['Quality Construction', 'Experienced Professionals', 'On-Time Delivery'].map((item) => <li key={item} className="flex items-center gap-md"><span className="flex h-8 w-8 items-center justify-center rounded bg-primary text-accent" aria-hidden="true">✓</span><span className="font-title text-title-md">{item}</span></li>)}
+          {about.highlights.map((item) => <li key={item} className="flex items-center gap-md"><span className="flex h-8 w-8 items-center justify-center rounded bg-primary text-accent" aria-hidden="true">âœ“</span><span className="font-title text-title-md">{item}</span></li>)}
         </ul>
         <a href="/services" className="self-start rounded bg-primary px-6 py-3 font-label text-label-lg text-white hover:bg-surface-dark-elevated">Learn More</a>
       </div></Reveal>
@@ -146,20 +148,24 @@ export function About() {
 }
 
 export function Services() {
+  const { services: contentServices } = useSiteContent();
   return <section id="services" className="border-y border-slate-200 bg-[#F1F5F9] py-section-y-mobile lg:py-section-y">
     <div className={`${container} flex flex-col gap-2xl`}>
       <Reveal><div className="flex max-w-2xl flex-col gap-md"><Eyebrow>Our services</Eyebrow><h2 className={heading}>Construction Solutions Built Around Your Needs</h2><p className="font-body text-[15px] leading-[1.6] text-on-surface-muted md:text-[16px] lg:text-[17px]">From planning to completion, we provide end-to-end construction services.</p></div></Reveal>
-      <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">{services.map((service, index) => <Reveal key={service.title} delay={index * 85} className="h-full"><ServiceCard {...service} /></Reveal>)}</div>
+      <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">{contentServices.map((service, index) => <Reveal key={`${service.title}-${index}`} delay={index * 85} className="h-full"><ServiceCard {...service} Icon={service.category === 'Residential' ? HardHat : service.category === 'Infrastructure' ? Construction : service.category === 'Renovation' ? Hammer : Building2} /></Reveal>)}</div>
     </div>
   </section>;
 }
 
 export function Projects() {
+  const { projects: contentProjects } = useSiteContent();
   return <section id="projects" className="bg-surface py-section-y-mobile lg:py-section-y">
     <div className={`${container} flex flex-col gap-2xl`}>
       <Reveal><div className="flex flex-col justify-between gap-md md:flex-row md:items-end"><div className="flex max-w-2xl flex-col gap-md"><Eyebrow>Featured work</Eyebrow><h1 className={heading}>Projects That Shape Communities</h1><p className="font-body text-[15px] leading-[1.6] text-on-surface-muted md:text-[16px] lg:text-[17px]">Explore a selection of projects built with care, precision, and purpose.</p></div></div></Reveal>
       <Reveal className="grid grid-cols-1 gap-lg lg:grid-cols-12">
-        {projects.map(([name, type, place, image, size]) => {
+        {contentProjects.map((project, index) => {
+          const { name, type, location: place, image } = project;
+          const size = index === 0 ? 'lg:col-span-7 lg:min-h-[420px]' : index === 1 ? 'lg:col-span-5 lg:min-h-[420px]' : 'lg:col-span-6 lg:min-h-[340px]';
           const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
           return <a href={`/projects/${slug}`} key={slug} aria-label={`View details for ${name}`} className={`project-card group relative block min-h-[300px] overflow-hidden rounded-md bg-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent ${size}`}>
             <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-image-zoom group-hover:scale-[1.03]" />
@@ -173,13 +179,14 @@ export function Projects() {
 }
 
 export function ProjectDetail({ slug, onQuote }) {
-  const project = projects.find(([name]) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === slug);
+  const { projects: contentProjects } = useSiteContent();
+  const project = contentProjects.find((item) => item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === slug);
   if (!project) return <section className="mx-auto max-w-7xl px-lg py-3xl text-center"><h1 className={heading}>Project not found</h1><a href="/projects" className="mt-5 inline-block text-secondary-blue underline">Back to all projects</a></section>;
 
-  const [name, type, place, image, , description] = project;
+  const { name, type, location: place, image, description } = project;
   return <section className="bg-surface py-section-y-mobile lg:py-section-y">
     <div className={`${container} flex flex-col gap-xl`}>
-      <a href="/projects" className="self-start font-label text-label-md font-semibold text-secondary-blue hover:underline">← All projects</a>
+      <a href="/projects" className="self-start font-label text-label-md font-semibold text-secondary-blue hover:underline">â† All projects</a>
       <Reveal><article className="grid overflow-hidden rounded-xl border border-outline bg-white shadow-lg md:grid-cols-2">
         <div className="relative min-h-[280px] bg-primary md:min-h-[480px]"><img src={image} alt={`${name} construction project`} className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent" /></div>
         <div className="flex flex-col justify-center gap-lg p-6 sm:p-10">
@@ -210,12 +217,13 @@ export function WhyUs() {
 }
 
 export function Contact({ onQuote }) {
+  const { contact } = useSiteContent();
   return <section id="contact" className="bg-surface-secondary py-section-y-mobile lg:py-section-y">
     <div className={`${container} flex flex-col gap-3xl`}>
-      <Reveal><div className="mx-auto flex max-w-4xl flex-col items-center gap-lg text-center"><span className="text-5xl text-primary" aria-hidden="true">“</span><blockquote className="font-headline text-[18px] font-semibold leading-[1.3] text-on-surface md:text-[20px] lg:text-[22px]">From planning to completion, the team delivered exceptional quality, communication, and professionalism.</blockquote><div><p className="font-title text-title-md">Rajesh Subramanian</p><p className="font-body text-body-sm text-on-surface-muted">Director of Real Estate, Meridian Group</p></div></div></Reveal>
+      <Reveal><div className="mx-auto flex max-w-4xl flex-col items-center gap-lg text-center"><span className="text-5xl text-primary" aria-hidden="true"></span><blockquote className="font-headline text-[18px] font-semibold leading-[1.3] text-on-surface md:text-[20px] lg:text-[22px]">From planning to completion, the team delivered exceptional quality, communication, and professionalism.</blockquote><div><p className="font-title text-title-md">Rajesh Subramanian</p><p className="font-body text-body-sm text-on-surface-muted">Director of Real Estate, Meridian Group</p></div></div></Reveal>
       <Reveal><div className="flex flex-col justify-between gap-xl rounded-md border-t-4 border-accent bg-primary p-xl lg:flex-row lg:items-center lg:p-3xl">
         <div className="flex max-w-xl flex-col gap-sm"><Eyebrow light>Ready to start your project?</Eyebrow><h2 className="font-headline text-[28px] font-bold leading-[1.15] text-white md:text-[34px] lg:text-[40px]">Ready to Start Your Next Project?</h2><p className="font-body text-body-md text-on-dark-muted">Let's turn your vision into a structure built to last.</p></div>
-        <div className="flex flex-wrap gap-md"><button onClick={onQuote} className="rounded bg-accent px-6 py-3 font-label text-label-lg text-on-accent">Get a Free Quote →</button><a href="mailto:hello@apexstruct.in" className="rounded border border-white/30 px-6 py-3 font-label text-label-lg text-white">Contact Our Team</a></div>
+        <div className="flex flex-wrap gap-md"><button onClick={onQuote} className="rounded bg-accent px-6 py-3 font-label text-label-lg text-on-accent">Get a Free Quote â†’</button><a href={`mailto:${contact.email}`} className="rounded border border-white/30 px-6 py-3 font-label text-label-lg text-white">Contact Our Team</a></div>
       </div></Reveal>
     </div>
   </section>;

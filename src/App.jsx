@@ -7,6 +7,7 @@ import QuoteModal from './components/QuoteModal.jsx';
 import ChatWidget from './components/ChatWidget.jsx';
 import Hero from './components/Hero.jsx';
 import Products from './components/Products.jsx';
+import Admin from './components/Admin.jsx';
 
 import {
   About,
@@ -39,6 +40,8 @@ export default function App() {
   const projectSlug = route.startsWith('/projects/')
     ? route.slice('/projects/'.length)
     : '';
+
+  if (route === '/admin') return <Admin />;
 
   let page;
 

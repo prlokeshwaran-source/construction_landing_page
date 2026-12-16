@@ -1,44 +1,8 @@
 import Reveal from './Reveal.jsx';
-
-const products = [
-  {
-    name: 'TMT Reinforcement Bars',
-    category: 'Reinforcement',
-    description: 'High-strength reinforcement steel for foundations, columns, slabs, and structural concrete work.',
-    image: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Steel fabrication work in an industrial workshop',
-  },
-  {
-    name: 'Structural Steel Sections',
-    category: 'Structural steel',
-    description: 'Beams and sections for dependable framing in commercial, industrial, and infrastructure projects.',
-    image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Steel structure at an active construction site',
-  },
-  {
-    name: 'Ready-Mix Concrete',
-    category: 'Concrete',
-    description: 'Project-ready concrete mixes for consistent placement across foundations and structural elements.',
-    image: 'https://images.unsplash.com/photo-1513467655676-561b7d489a88?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Concrete being prepared for a construction project',
-  },
-  {
-    name: 'Cement and Mortar',
-    category: 'Masonry',
-    description: 'Reliable cement and mortar options for blockwork, plastering, and general construction needs.',
-    image: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Construction materials at a building site',
-  },
-  {
-    name: 'Facade and Cladding Systems',
-    category: 'Building envelope',
-    description: 'Exterior panel systems selected to support weather protection and a clean architectural finish.',
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85',
-    alt: 'Modern commercial building facade',
-  },
-];
+import { useSiteContent } from '../data/siteContent.js';
 
 export default function Products({ onQuote }) {
+  const { products } = useSiteContent();
   return <section className="bg-surface py-section-y-mobile lg:py-section-y">
     <div className="mx-auto max-w-7xl px-lg lg:px-2xl">
       <Reveal><div className="mb-2xl max-w-2xl">
