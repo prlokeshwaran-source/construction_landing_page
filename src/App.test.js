@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import App from './App';
+import App from './App.jsx';
 
-test('renders learn react link', () => {
+test('renders the ApexStruct landing page', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /we build spaces that stand the test of time/i })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'ApexStruct' })).toBeInTheDocument();
 });
